@@ -1,0 +1,149 @@
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Scanner;
+
+class Item {
+    private String name;
+    private int quantity;
+
+    public Item(String name, int quantity) {
+        this.name = name;
+        this.quantity = quantity;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+}
+
+public class InventorySystem {
+
+    private static Map<String, Item> inventory = new HashMap<>();
+    private static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        while (true) {
+            displayMenu();
+            String choice = scanner.nextLine();
+
+            switch (choice) {
+                case "1":
+                    addItem();
+                    break;
+                case "2":
+                    viewInventory();
+                    break;
+                case "3":
+                    updateQuantity();
+                    break;
+                case "4":
+                    removeItem();
+                    break;
+                case "5":
+                    System.out.println("Exiting program. Goodbye!");
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please select between 1 and 5.");
+            }
+        }
+    }
+
+    private static void displayMenu() {
+        System.out.println("\n===== Inventory Management System =====");
+        System.out.println("1. Add Item");
+        System.out.println("2. View Inventory");
+        System.out.println("3. Update Quantity");
+        System.out.println("4. Remove Item");
+        System.out.println("5. Exit");
+        System.out.print("Enter your choice (1-5): ");
+    }
+
+    private static void addItem() {
+        System.out.print("Enter Item ID: ");
+        String itemId = scanner.nextLine().trim();
+
+        if (inventory.containsKey(itemId)) {
+            System.out.println("Error: Item ID already exists.");
+            return;
+        }
+
+        System.out.print("Enter Item Name: ");
+        String name = scanner.nextLine().trim();
+
+        int quantity = getNonNegativeInteger("Enter Quantity: ");
+
+        inventory.put(itemId, new Item(name, quantity));
+        System.out.println("Item added successfully.");
+    }
+
+    private static void viewInventory() {
+        if (inventory.isEmpty()) {
+            System.out.println("Inventory is empty.");
+            return;
+        }
+
+        System.out.println("\nCurrent Inventory:");
+        System.out.println("-----------------------------------");
+        for (Map.Entry<String, Item> entry : inventory.entrySet()) {
+            System.out.println("ID: " + entry.getKey() +
+                    " | Name: " + entry.getValue().getName() +
+                    " | Quantity: " + entry.getValue().getQuantity());
+        }
+        System.out.println("-----------------------------------");
+    }
+
+    private static void updateQuantity() {
+        System.out.print("Enter Item ID to update: ");
+        String itemId = scanner.nextLine().trim();
+
+        if (!inventory.containsKey(itemId)) {
+            System.out.println("Error: Item ID not found.");
+            return;
+        }
+
+        int quantity = getNonNegativeInteger("Enter New Quantity: ");
+        inventory.get(itemId).setQuantity(quantity);
+
+        System.out.println("Quantity updated successfully.");
+    }
+
+    private static void removeItem() {
+        System.out.print("Enter Item ID to remove: ");
+        String itemId = scanner.nextLine().trim();
+
+        if (!inventory.containsKey(itemId)) {
+            System.out.println("Error: Item ID not found.");
+            return;
+        }
+
+        inventory.remove(itemId);
+        System.out.println("Item removed successfully.");
+    }
+
+    private static int getNonNegativeInteger(String message) {
+        while (true) {
+            System.out.print(message);
+            String input = scanner.nextLine();
+
+            try {
+                int value = Integer.parseInt(input);
+                if (value < 0) {
+                    System.out.println("Error: Quantity cannot be negative.");
+                } else {
+                    return value;
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("Error: Please enter a valid non-negative integer.");
+            }
+        }
+    } 
+}
